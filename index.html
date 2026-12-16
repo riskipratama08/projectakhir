@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catatan Basis Data — Belajar Interaktif</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #faf7f2;
+      --bg-paper: #ffffff;
+      --ink-dark: #1f2421;
+      --ink-soft: #5c635e;
+      --border-soft: #e6dfd5;
+      --accent-sage: #2d6a4f;
+      --accent-sage-hover: #1b4332;
+      --pastel-mint: #e8f5ee;
+      --pastel-peach: #fdf0e6;
+      --pastel-lavender: #f0edfa;
+      --pastel-sky: #e8f4fa;
+      --pastel-rose: #fdebed;
+      --rose-ink: #b91c1c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#dcd4c8 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--ink-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    .nav-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 247, 242, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0.95rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-stamp {
+      background: var(--accent-sage);
+      color: #fff;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.42rem 0.65rem;
+      border-radius: 10px;
+    }
+
+    .tab-group {
+      display: flex;
+      gap: 0.35rem;
+      background: var(--bg-paper);
+      padding: 0.3rem;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.52rem 1.15rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn:hover { color: var(--ink-dark); }
+
+    .tab-btn.active {
+      background: var(--accent-sage);
+      color: #ffffff;
+    }
+
+    /* MAIN */
+    .shell {
+      flex: 1;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 2.2rem 1.5rem 3.5rem;
+    }
+
+    .screen { display: none; animation: popIn 0.3s ease; }
+    .screen.active { display: block; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* HERO NOTEBOOK CARD */
+    .hero-note {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-soft);
+      border-left: 6px solid var(--accent-sage);
+      border-radius: 22px;
+      padding: 2.5rem 2.3rem;
+      margin-bottom: 2.2rem;
+      box-shadow: 0 10px 26px rgba(31, 36, 33, 0.05);
+    }
+
+    .note-label {
+      display: inline-block;
+      background: var(--pastel-mint);
+      color: var(--accent-sage);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.35rem 0.8rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+
+    .hero-note h1 {
+      font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.18;
+      margin-bottom: 0.9rem;
+      max-width: 680px;
+    }
+
+    .hero-note h1 span {
+      background: linear-gradient(transparent 58%, #cde8d8 58%);
+      padding: 0 4px;
+    }
+
+    .hero-note p {
+      color: var(--ink-soft);
+      font-size: 1rem;
+      line-height: 1.7;
+      max-width: 640px;
+      margin-bottom: 1.65rem;
+    }
+
+    .btn-row { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+
+    .btn {
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0.82rem 1.5rem;
+      border-radius: 12px;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: 0.2s;
+    }
+
+    .btn-fill {
+      background: var(--accent-sage);
+      color: #fff;
+    }
+
+    .btn-fill:hover {
+      background: var(--accent-sage-hover);
+      transform: translateY(-2px);
+    }
+
+    .btn-line {
+      background: var(--bg-cream);
+      color: var(--ink-dark);
+      border-color: var(--border-soft);
+    }
+
+    .btn-line:hover {
+      border-color: var(--accent-sage);
+      color: var(--accent-sage);
+    }
+
+    /* PASTEL BENTO CARDS */
+    .grid-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.1rem;
+    }
+
+    .grid-title h2 { font-size: 1.25rem; font-weight: 800; }
+    .grid-title span { font-size: 0.85rem; color: var(--ink-soft); font-weight: 600; }
+
+    .bento-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .bento-item {
+      border-radius: 18px;
+      padding: 1.5rem;
+      border: 1.5px solid rgba(31, 36, 33, 0.08);
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.1rem;
+    }
+
+    .bento-item:nth-child(1) { background: var(--pastel-mint); }
+    .bento-item:nth-child(2) { background: var(--pastel-peach); }
+    .bento-item:nth-child(3) { background: var(--pastel-lavender); }
+    .bento-item:nth-child(4) { background: var(--pastel-sky); }
+
+    .bento-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(31, 36, 33, 0.08);
+      border-color: var(--accent-sage);
+    }
+
+    .step-pill {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 0.28rem 0.65rem;
+      border-radius: 7px;
+      align-self: flex-start;
+    }
+
+    .bento-item h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 0.35rem; }
+    .bento-item p { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.55; }
+    .bento-cta { font-size: 0.85rem; font-weight: 800; color: var(--accent-sage); }
+
+    /* MATERI */
+    .study-layout {
+      display: grid;
+      grid-template-columns: 255px 1fr;
+      gap: 1.4rem;
+      align-items: start;
+    }
+
+    .chapter-list {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .chapter-btn {
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.82rem 0.95rem;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .chapter-btn:hover { background: var(--bg-cream); color: var(--ink-dark); }
+
+    .chapter-btn.active {
+      background: var(--pastel-mint);
+      color: var(--accent-sage);
+    }
+
+    .chapter-paper {
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 2rem 2.2rem;
+      line-height: 1.8;
+    }
+
+    .chapter-paper h2 {
+      font-size: 1.55rem;
+      padding-bottom: 0.7rem;
+      margin-bottom: 1rem;
+      border-bottom: 1.5px dashed var(--border-soft);
+    }
+
+    .chapter-paper h4 {
+      color: var(--accent-sage);
+      margin: 1.25rem 0 0.45rem;
+    }
+
+    .chapter-paper ul { padding-left: 1.25rem; color: var(--ink-soft); }
+    .chapter-paper li { margin-bottom: 0.35rem; }
+
+    pre {
+      background: #1f2421;
+      color: #e8f5ee;
+      padding: 1.1rem;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.83rem;
+      line-height: 1.65;
+      margin: 1rem 0;
+    }
+
+    /* QUIZ */
+    .quiz-sheet {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 2.1rem;
+      box-shadow: 0 12px 28px rgba(31, 36, 33, 0.06);
+    }
+
+    .quiz-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 0.65rem;
+    }
+
+    .meter-bg {
+      height: 8px;
+      background: var(--bg-cream);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.6rem;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: var(--accent-sage);
+      transition: width 0.3s ease;
+    }
+
+    .q-ask { font-size: 1.18rem; font-weight: 800; margin-bottom: 1.25rem; line-height: 1.45; }
+
+    .ans-group { display: flex; flex-direction: column; gap: 0.7rem; }
+
+    .ans-btn {
+      text-align: left;
+      background: var(--bg-cream);
+      border: 1.5px solid var(--border-soft);
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      padding: 0.92rem 1.15rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .ans-btn:hover:not(:disabled) {
+      border-color: var(--accent-sage);
+      background: var(--pastel-mint);
+    }
+
+    .ans-btn.correct {
+      background: var(--pastel-mint);
+      border-color: var(--accent-sage);
+      color: var(--accent-sage);
+    }
+
+    .ans-btn.wrong {
+      background: var(--pastel-rose);
+      border-color: var(--rose-ink);
+      color: var(--rose-ink);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.35rem;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      border-top: 1px solid var(--border-soft);
+    }
+
+    @media (max-width: 780px) {
+      .study-layout { grid-template-columns: 1fr; }
+      .hero-note { padding: 1.8rem 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="nav-bar">
+    <div class="nav-inner">
+      <div class="logo-wrap">
+        <div class="logo-stamp">✔︎DB</div>
+        <span>Belajar Basis Data</span>
+      </div>
+      <nav class="tab-group">
+        <button class="tab-btn active" onclick="openTab('home', this)">Beranda</button>
+        <button class="tab-btn" onclick="openTab('materi', this)">Materi</button>
+        <button class="tab-btn" onclick="openTab('quiz', this)">Kuis</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- BERANDA -->
+    <section id="home" class="screen active">
+      <div class="hero-note">
+        <span class="note-label">RINGKASAN & LATIHAN</span>
+        <h1>Belajar Konsep & Struktur <span>Basis Data</span> Secara Bertahap</h1>
+        <p>Mulai dari pengenalan sistem basis data, perbedaan SQL dengan NoSQL, perintah dasar pengelolaan tabel, hingga relasi antar data disertai kuis acak.</p>
+        <div class="btn-row">
+          <button class="btn btn-fill" onclick="jumpMateri(0)">Mulai Belajar</button>
+          <button class="btn btn-line" onclick="openTab('quiz', document.querySelectorAll('.tab-btn')[2])">Latihan Kuis</button>
+        </div>
+      </div>
+
+      <div class="grid-title">
+        <h2>Peta Materi</h2>
+        <span>4 Bab Utama Pelajaran</span>
+      </div>
+
+      <div class="bento-cards">
+        <div class="bento-item" onclick="jumpMateri(0)">
+          <span class="step-pill">BAB 01</span>
+          <div>
+            <h3>Pengenalan Database</h3>
+            <p>Konsep data, informasi, fungsi utama, dan peran DBMS.</p>
+          </div>
+          <span class="bento-cta">Buka Catatan →</span>
+        </div>
+
+        <div class="bento-item" onclick="jumpMateri(1)">
+          <span class="step-pill">BAB 02</span>
+          <div>
+            <h3>Jenis Database</h3>
+            <p>Perbandingan database relasional (SQL) dan non-relasional (NoSQL).</p>
+          </div>
+          <span class="bento-cta">Buka Catatan →</span>
+        </div>
+
+        <div class="bento-item" onclick="jumpMateri(2)">
+          <span class="step-pill">BAB 03</span>
+          <div>
+            <h3>SQL Dasar</h3>
+            <p>Perintah CREATE, INSERT, SELECT, UPDATE, dan DELETE.</p>
+          </div>
+          <span class="bento-cta">Buka Catatan →</span>
+        </div>
+
+        <div class="bento-item" onclick="jumpMateri(3)">
+          <span class="step-pill">BAB 04</span>
+          <div>
+            <h3>Tabel & Relasi</h3>
+            <p>Primary Key, Foreign Key, serta relasi 1:1, 1:N, dan M:N.</p>
+          </div>
+          <span class="bento-cta">Buka Catatan →</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATERI -->
+    <section id="materi" class="screen">
+      <div class="study-layout">
+        <aside class="chapter-list">
+          <button class="chapter-btn active" onclick="showBab(0, this)">1. Pengenalan Database</button>
+          <button class="chapter-btn" onclick="showBab(1, this)">2. Jenis Database</button>
+          <button class="chapter-btn" onclick="showBab(2, this)">3. SQL Dasar</button>
+          <button class="chapter-btn" onclick="showBab(3, this)">4. Tabel & Relasi</button>
+        </aside>
+        <article class="chapter-paper" id="materi-display"></article>
+      </div>
+    </section>
+
+    <!-- KUIS -->
+    <section id="quiz" class="screen">
+      <div class="quiz-sheet" id="quiz-container"></div>
+    </section>
+  </main>
+
+  <footer>
+    Catatan Basis Data • Media Belajar Mandiri
+  </footer>
+
+  <script>
+    function openTab(id, btn) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function jumpMateri(idx) {
+      openTab('materi', document.querySelectorAll('.tab-btn')[1]);
+      showBab(idx, document.querySelectorAll('.chapter-btn')[idx]);
+    }
+
+    const babList = [
+      {
+        title: "1. Pengenalan Database",
+        body: `
+          <p><strong>Database</strong> adalah kumpulan data terstruktur yang disimpan secara elektronik agar mudah diakses, dikelola, dan diperbarui kapan saja.</p>
+          <h4>Fungsi Utama Database</h4>
+          <ul>
+            <li>Mengurangi duplikasi atau redundansi data.</li>
+            <li>Menjaga konsistensi, integritas, dan keamanan data.</li>
+            <li>Mempercepat proses pencarian serta pengolahan informasi.</li>
+          </ul>
+          <p style="margin-top:0.8rem;"><strong>DBMS</strong> (Database Management System) seperti MySQL, PostgreSQL, dan SQLite adalah perangkat lunak yang digunakan untuk mengelola database tersebut.</p>
+        `
+      },
+      {
+        title: "2. Jenis-Jenis Database",
+        body: `
+          <h4>Relational Database (SQL)</h4>
+          <p>Data disimpan dalam bentuk tabel yang terdiri dari baris dan kolom serta saling terhubung. Contoh: <strong>MySQL, PostgreSQL, SQL Server</strong>.</p>
+          <h4>NoSQL Database</h4>
+          <p>Dirancang untuk data yang fleksibel atau tidak terstruktur seperti dokumen JSON, grafik, maupun key-value. Contoh: <strong>MongoDB, Redis</strong>.</p>
+        `
+      },
+      {
+        title: "3. SQL Dasar",
+        body: `
+          <p>Berikut adalah contoh perintah dasar SQL (CRUD) untuk mengelola tabel dan data:</p>
+          <pre>CREATE TABLE mahasiswa (
+  id INT PRIMARY KEY,
+  nama VARCHAR(100),
+  prodi VARCHAR(50)
+);
+
+INSERT INTO mahasiswa VALUES (1, 'Raka', 'Informatika');
+SELECT * FROM mahasiswa;
+UPDATE mahasiswa SET prodi = 'Sistem Informasi' WHERE id = 1;
+DELETE FROM mahasiswa WHERE id = 1;</pre>
+        `
+      },
+      {
+        title: "4. Tabel & Relasi",
+        body: `
+          <ul>
+            <li><strong>Primary Key:</strong> Atribut unik yang membedakan setiap baris data dalam tabel.</li>
+            <li><strong>Foreign Key:</strong> Kolom penghubung yang merujuk pada Primary Key di tabel lain.</li>
+          </ul>
+          <h4>Jenis-Jenis Relasi Tabel</h4>
+          <ul>
+            <li><strong>One-to-One (1:1):</strong> Satu data berpasangan tepat dengan satu data di tabel lain.</li>
+            <li><strong>One-to-Many (1:N):</strong> Satu data terhubung ke banyak data (contoh: 1 kelas memiliki banyak siswa).</li>
+            <li><strong>Many-to-Many (M:N):</strong> Banyak data terhubung ke banyak data melalui tabel perantara.</li>
+          </ul>
+        `
+      }
+    ];
+
+    function showBab(index, btn) {
+      document.querySelectorAll('.chapter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const item = babList[index];
+      document.getElementById('materi-display').innerHTML = `<h2>${item.title}</h2>${item.body}`;
+    }
+    showBab(0, document.querySelector('.chapter-btn'));
+
+    const bankSoal = [
+      { q: "Perangkat lunak untuk mengelola database disebut...", opts: ["HTML", "DBMS", "Browser", "Compiler"], ans: 1 },
+      { q: "Kunci unik untuk membedakan tiap baris data disebut...", opts: ["Foreign Key", "Primary Key", "Index", "View"], ans: 1 },
+      { q: "Perintah SQL untuk menampilkan data adalah...", opts: ["SHOW", "GET", "SELECT", "READ"], ans: 2 },
+      { q: "MongoDB termasuk jenis database...", opts: ["Relational", "NoSQL", "Spreadsheet", "Hardware"], ans: 1 }
+    ];
+
+    function acak(list) {
+      const salinan = [...list];
+      for (let i = salinan.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [salinan[i], salinan[j]] = [salinan[j], salinan[i]];
+      }
+      return salinan;
+    }
+
+    function buatSesiKuis() {
+      return acak(bankSoal).map(soal => {
+        const opsiBerlabel = soal.opts.map((teks, idx) => ({
+          teks,
+          benar: idx === soal.ans
+        }));
+        const opsiAcak = acak(opsiBerlabel);
+        return {
+          q: soal.q,
+          opts: opsiAcak.map(o => o.teks),
+          ans: opsiAcak.findIndex(o => o.benar)
+        };
+      });
+    }
+
+    let sesi = buatSesiKuis();
+    let idxSoal = 0, skor = 0, terkunci = false;
+
+    function renderKuis() {
+      const wadah = document.getElementById('quiz-container');
+      if (idxSoal >= sesi.length) {
+        wadah.innerHTML = `
+          <div style="text-align:center; padding:1.2rem 0;">
+            <span class="note-label">HASIL LATIHAN</span>
+            <h2 style="font-size:1.85rem; margin:0.4rem 0;">Skor Kamu: ${skor * 25} / 100</h2>
+            <p style="color:var(--ink-soft); margin-bottom:1.4rem;">Benar ${skor} dari ${sesi.length} soal.</p>
+            <button class="btn btn-fill" onclick="ulangKuis()">Ulangi Kuis (Soal Acak)</button>
+          </div>
+        `;
+        return;
+      }
+
+      const sekarang = sesi[idxSoal];
+      const persen = (idxSoal / sesi.length) * 100;
+      terkunci = false;
+
+      wadah.innerHTML = `
+        <div class="quiz-info">
+          <span>Pertanyaan ${idxSoal + 1} / ${sesi.length}</span>
+          <span>Skor: ${skor * 25}</span>
+        </div>
+        <div class="meter-bg">
+          <div class="meter-fill" style="width:${persen}%"></div>
+        </div>
+        <div class="q-ask">${sekarang.q}</div>
+        <div class="ans-group">
+          ${sekarang.opts.map((o, i) => `<button class="ans-btn" onclick="pilihJawaban(${i}, this)">${o}</button>`).join('')}
+        </div>
+        <div style="margin-top:1.4rem; text-align:right;">
+          <button class="btn btn-fill" id="btnLanjut" style="display:none;" onclick="soalBerikutnya()">Lanjut →</button>
+        </div>
+      `;
+    }
+
+    function pilihJawaban(i, el) {
+      if (terkunci) return;
+      terkunci = true;
+      const kunci = sesi[idxSoal].ans;
+      const semuaBtn = document.querySelectorAll('.ans-btn');
+      if (i === kunci) {
+        el.classList.add('correct');
+        skor++;
+      } else {
+        el.classList.add('wrong');
+        semuaBtn[kunci].classList.add('correct');
+      }
+      semuaBtn.forEach(b => b.disabled = true);
+      document.getElementById('btnLanjut').style.display = 'inline-block';
+    }
+
+    function soalBerikutnya() { idxSoal++; renderKuis(); }
+    function ulangKuis() {
+      sesi = buatSesiKuis();
+      idxSoal = 0;
+      skor = 0;
+      renderKuis();
+    }
+    renderKuis();
+  </script>
+</body>
+</html>
